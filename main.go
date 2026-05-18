@@ -14,8 +14,8 @@ import (
 	"backend/modules/auth"
 	"backend/modules/rbac"
 	"backend/modules/users"
-	"backend/routes"
 	config "backend/pkg"
+	"backend/routes"
 
 	"github.com/labstack/echo/v4"
 	"go.uber.org/zap"

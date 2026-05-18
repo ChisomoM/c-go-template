@@ -53,7 +53,7 @@ func TenantMiddleware(cfg TenantConfig) echo.MiddlewareFunc {
 
 // TenantConfig holds configuration for TenantMiddleware.
 type TenantConfig struct {
-	DB                   *gorm.DB
-	Logger               *zap.SugaredLogger
-	MultiTenantEnabled   bool
+	DB                 *gorm.DB
+	Logger             *zap.SugaredLogger
+	MultiTenantEnabled bool
 }

@@ -8,8 +8,8 @@ type LoginRequest struct {
 
 // LoginResponse is the response body for login.
 type LoginResponse struct {
-	AccessToken  string `json:"access_token"`
-	RefreshToken string `json:"refresh_token"`
+	AccessToken  string  `json:"access_token"`
+	RefreshToken string  `json:"refresh_token"`
 	User         UserDTO `json:"user"`
 }
 

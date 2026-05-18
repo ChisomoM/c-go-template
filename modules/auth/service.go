@@ -2,6 +2,7 @@ package auth
 
 import (
 	"backend/global"
+
 	"gorm.io/gorm"
 )
 

@@ -2,6 +2,7 @@ package users
 
 import (
 	"backend/global"
+
 	"gorm.io/gorm"
 )
 
