@@ -2,6 +2,7 @@ package auth
 
 import (
 	"net/http"
+	"strings"
 
 	"backend/pkg/response"
 
@@ -37,7 +38,10 @@ func (h *handler) Login(c echo.Context) error {
 
 	db := c.Get("db").(*gorm.DB)
 
-	resp, err := h.service.Login(db, req.Email, req.Password)
+	// Normalize email to lower-case to ensure case-insensitive matching
+	email := strings.ToLower(req.Email)
+
+	resp, err := h.service.Login(db, email, req.Password)
 	if err != nil {
 		return c.JSON(http.StatusUnauthorized, response.Error("Login failed"))
 	}
@@ -54,7 +58,10 @@ func (h *handler) Register(c echo.Context) error {
 
 	db := c.Get("db").(*gorm.DB)
 
-	resp, err := h.service.Register(db, req.Email, req.Password, req.FirstName, req.LastName)
+	// Normalize email to lower-case before creating account
+	email := strings.ToLower(req.Email)
+
+	resp, err := h.service.Register(db, email, req.Password, req.FirstName, req.LastName)
 	if err != nil {
 		return c.JSON(http.StatusBadRequest, response.Error("Registration failed"))
 	}
@@ -88,7 +95,10 @@ func (h *handler) RequestPasswordReset(c echo.Context) error {
 
 	db := c.Get("db").(*gorm.DB)
 
-	if err := h.service.RequestPasswordReset(db, req.Email); err != nil {
+	// Normalize email for password reset
+	email := strings.ToLower(req.Email)
+
+	if err := h.service.RequestPasswordReset(db, email); err != nil {
 		return c.JSON(http.StatusBadRequest, response.Error("Request failed"))
 	}
 

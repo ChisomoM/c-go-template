@@ -63,6 +63,9 @@ func JWTMiddleware(cfg *config.Config) echo.MiddlewareFunc {
 			c.Set("email", claims["email"])
 			c.Set("role_slug", claims["role_slug"])
 			c.Set("tenant_id", claims["tenant_id"])
+			c.Set("role", claims["role"])           // ControlHub: platform-level role
+			c.Set("level", claims["level"])         // ControlHub: access level
+			c.Set("user_type", claims["user_type"]) // User type (e.g., controlhub_admin)
 
 			return next(c)
 		}

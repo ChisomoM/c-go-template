@@ -26,9 +26,10 @@ func RunMigrations(db *gorm.DB, logger *zap.SugaredLogger) error {
 func AutoMigrate(db *gorm.DB, logger *zap.SugaredLogger) error {
 	logger.Info("Running AutoMigrate...")
 
-	// Core models: users, roles, permissions, audit
+	// Core models: tenants, company admins, users, roles, permissions, audit
 	if err := db.AutoMigrate(
 		&models.Tenant{},
+		&models.CompanyAdmin{},
 		&models.User{},
 		&models.Role{},
 		&models.Permission{},

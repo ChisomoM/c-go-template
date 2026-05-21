@@ -12,6 +12,7 @@ import (
 	"backend/global"
 	"backend/middleware"
 	"backend/modules/auth"
+	"backend/modules/controlhub"
 	"backend/modules/rbac"
 	"backend/modules/users"
 	config "backend/pkg"
@@ -79,6 +80,9 @@ func main() {
 	rbacService := rbac.NewService(app)
 	rbacHandler := rbac.NewHandler(rbacService)
 
+	controlhubService := controlhub.NewService(app)
+	controlhubHandler := controlhub.NewHandler(controlhubService)
+
 	// Create Echo router
 	e := echo.New()
 
@@ -97,6 +101,9 @@ func main() {
 	// Public routes (auth group, no TenantMiddleware)
 	publicAPI := e.Group("/api/v1/auth")
 	routes.SetupAuthRoutes(publicAPI, authHandler)
+
+	// ControlHub routes (platform-level, separate from tenant auth)
+	routes.SetupControlHubRoutes(e, controlhubHandler, cfg)
 
 	// Protected routes (with JWT + Tenant middleware)
 	api := e.Group("/api/v1", middleware.JWTMiddleware(cfg))

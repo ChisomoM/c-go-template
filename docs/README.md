@@ -93,6 +93,27 @@ TenantMiddleware becomes a no-op; all queries work on the full database.
 
 ---
 
+## Dual Authentication System
+
+This template uses **two separate authentication contexts**:
+
+| Aspect | Tenant Auth | ControlHub Auth |
+|---|---|---|
+| **Purpose** | User login within a tenant | Platform admin login |
+| **Endpoint** | `POST /api/v1/auth/login` | `POST /controlhub/auth/login` |
+| **JWT Claims** | `{sub, email, role_slug, tenant_id}` | `{sub, email, role, level, user_type}` |
+| **DB Scope** | Tenant-scoped (WHERE tenant_id) | Platform-scoped (all rows) |
+| **Table** | `users` | `company_admins` |
+| **RBAC** | Checked via role_slug + permissions table | Checked via role/level claims |
+| **Use Case** | Application users | Infrastructure admins |
+
+**Why Two Systems?**
+- **Separation of Concerns** — Platform management (infrastructure) is separate from application data (users/data)
+- **Security** — Breached tenant credentials can't access platform
+- **Scalability** — Each context has its own token lifecycle and permissions model
+
+---
+
 ## Adding a New Feature (Module)
 
 ### Step 1: Create module directory
@@ -376,7 +397,7 @@ response.ErrorWithData("Validation failed", errors)
 
 ---
 
-## Authentication Flow
+## Authentication Flow (Tenant-Level)
 
 ### 1. Login
 
@@ -425,6 +446,69 @@ Content-Type: application/json
   "refresh_token": "refresh..."
 }
 ```
+
+---
+
+## ControlHub Authentication (Platform-Level)
+
+ControlHub provides **company admin** authentication separate from tenant-level user auth. This is the platform administration layer.
+
+### 1. ControlHub Login (Company Admin)
+
+```bash
+POST /controlhub/auth/login
+Content-Type: application/json
+
+{
+  "email": "admin@company.com",
+  "password": "secure_password"
+}
+```
+
+Response:
+
+```json
+{
+  "status": 0,
+  "message": "success",
+  "data": {
+    "access_token": "eyJhbGc...",
+    "refresh_token": "refresh...",
+    "email": "admin@company.com",
+    "role": "controlhub",
+    "user_type": "controlhub_admin"
+  }
+}
+```
+
+**Key Differences from Tenant Auth:**
+- **No tenant_id in JWT** — Platform-scoped, not tenant-specific
+- **Role: "controlhub"** — Indicates platform admin, not tenant user
+- **Access Level: "company_admin"** — Specifies admin privileges
+- **Separate endpoints** — `/controlhub/*` vs `/api/v1/*`
+
+### 2. Use ControlHub Token
+
+```bash
+GET /api/v1/controlhub/tenants
+Authorization: Bearer <controlhub_access_token>
+
+# Returns all tenants (company admin view)
+```
+
+Protected ControlHub routes require both:
+1. Valid JWT (JWTMiddleware)
+2. ControlHub role + company_admin level (ControlHubOnly middleware)
+
+### 3. ControlHub Endpoints (Protected)
+
+| Endpoint | Method | Purpose |
+|---|---|---|
+| `/controlhub/auth/login` | POST | Login as company admin |
+| `/controlhub/auth/refresh` | POST | Refresh access token |
+| `/controlhub/auth/logout` | POST | Logout (clear refresh token) |
+| `/api/v1/controlhub/tenants` | GET | List all tenants |
+| `/api/v1/controlhub/tenants` | POST | Create new tenant |
 
 ---
 
